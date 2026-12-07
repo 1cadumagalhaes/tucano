@@ -22,3 +22,20 @@ spec:
     - hosts:
         - {{ .Values.ingress.hostname }}
 {{- end }}
+{{- if .Values.hooks.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "tucano.fullname" . }}-hooks-ts
+  labels: {{- include "tucano.labels" . | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  defaultBackend:
+    service:
+      name: {{ include "tucano.fullname" . }}
+      port:
+        number: {{ .Values.hooks.port }}
+  tls:
+    - hosts: [{{ .Values.hooks.ingressHostname }}]
+{{- end }}

@@ -31,6 +31,8 @@ spec:
           ports:
             - name: http
               containerPort: 7337
+            - name: hooks
+              containerPort: {{ .Values.hooks.port }}
           env:
             - name: TUCANO_PORT
               value: "7337"

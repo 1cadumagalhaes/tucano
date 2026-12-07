@@ -47,3 +47,10 @@ securityContext:
 
 tmpSizeLimit: 1Gi
 shmSize: 256Mi
+
+# A porta de webhook do Tucano (47717, /gatilho/<token>) é separada da 7337 e precisa
+# do seu próprio Ingress para o push do t3-bridge chegar de fora do pod.
+hooks:
+  enabled: true
+  port: 47717
+  ingressHostname: tucano-hooks

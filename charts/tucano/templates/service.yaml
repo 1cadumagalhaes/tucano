@@ -13,3 +13,6 @@ spec:
     - name: http
       port: 7337
       targetPort: http
+    - name: hooks
+      port: {{ .Values.hooks.port }}
+      targetPort: hooks
