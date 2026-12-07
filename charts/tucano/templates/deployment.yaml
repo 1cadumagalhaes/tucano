@@ -21,7 +21,9 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        fsGroup: 1000
+        runAsUser: {{ .Values.securityContext.runAsUser }}
+        runAsGroup: {{ .Values.securityContext.runAsGroup }}
+        fsGroup: {{ .Values.securityContext.runAsGroup }}
       containers:
         - name: tucano
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

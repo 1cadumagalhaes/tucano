@@ -38,6 +38,8 @@ resources:
 # O Chromium dos agentes roda dentro do pod; sem processo privilegiado e com /tmp limitado.
 securityContext:
   runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
   readOnlyRootFilesystem: true
   allowPrivilegeEscalation: false
   capabilities:
