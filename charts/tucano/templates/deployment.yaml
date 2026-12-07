@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tucano.fullname" . }}
+  labels:
+    {{- include "tucano.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # PVC ReadWriteOnce + SQLite: nunca dois pods ao mesmo tempo.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "tucano.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "tucano.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: tucano
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 7337
+          env:
+            - name: TUCANO_PORT
+              value: "7337"
+            - name: TUCANO_HOST
+              value: "0.0.0.0"
+            - name: TUCANO_DATA
+              value: /home/tucano/.tucano-server
+            - name: HOME
+              value: /home/tucano
+            - name: TUCANO_URL
+              value: {{ .Values.tucanoUrl | quote }}
+            - name: TUCANO_TRUST_PROXY
+              value: {{ .Values.trustProxy | quote }}
+            - name: TUCANO_MCP_URL
+              value: {{ .Values.t3McpUrl | quote }}
+            - name: NODE_ENV
+              value: production
+            - name: DISABLE_AUTOUPDATER
+              value: "1"
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.persistence.enabled }}
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
+            - name: tmp
+              mountPath: /tmp
+            - name: dshm
+              mountPath: /dev/shm
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        {{- if .Values.persistence.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "tucano.fullname" . }}-data
+        {{- end }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: {{ .Values.tmpSizeLimit }}
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: {{ .Values.shmSize }}

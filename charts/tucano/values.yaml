@@ -1,0 +1,47 @@
+# Valores do Tucano no OKE. O que não está aqui deve ser justificado no PR.
+image:
+  repository: ghcr.io/eduwxyz/tucano
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# TUCANO_URL é o endereço que o app usa para montar links: o do Ingress do Tailscale.
+tucanoUrl: https://tucano.tail2f4647.ts.net
+trustProxy: "1"
+
+# O app usa /home/tucano para dados, logins dos harnesses e o SQLite: PVC ReadWriteOnce.
+persistence:
+  enabled: true
+  size: 5Gi
+  storageClass: oci-bv
+  mountPath: /home/tucano
+
+# MCP do T3 na VM: alcançado por VCN peering (10.42.0.0/24 -> 10.0.1.11:9447).
+t3McpUrl: http://10.0.1.11:9447
+
+# Ingress do Tailscale (o operator já serve argocd/beszel/whoami).
+ingress:
+  enabled: true
+  className: tailscale
+  hostname: tucano
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 2Gi
+
+# O Chromium dos agentes roda dentro do pod; sem processo privilegiado e com /tmp limitado.
+securityContext:
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+tmpSizeLimit: 1Gi
+shmSize: 256Mi

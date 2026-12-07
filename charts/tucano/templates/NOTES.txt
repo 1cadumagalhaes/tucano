@@ -1,0 +1,6 @@
+Tucano instalado como {{ include "tucano.fullname" . }}.
+
+URL: {{ .Values.tucanoUrl }}
+MCP do T3: {{ .Values.t3McpUrl }} (precisa da regra 10.42.0.0/24 -> 10.0.1.11:9447 na VM)
+
+Primeiro login do harness: kubectl -n {{ .Release.Namespace }} exec -it deploy/{{ include "tucano.fullname" . }} -- node out/main/server.js link

@@ -1,0 +1,24 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "tucano.fullname" . }}-ts
+  labels:
+    {{- include "tucano.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  # O padrão do operator aqui no cluster (argocd-ts, beszel-ts): defaultBackend + tls com o nome curto.
+  # O operator cria <nome>.tail2f4647.ts.net com HTTPS próprio.
+  ingressClassName: {{ .Values.ingress.className }}
+  defaultBackend:
+    service:
+      name: {{ include "tucano.fullname" . }}
+      port:
+        number: 7337
+  tls:
+    - hosts:
+        - {{ .Values.ingress.hostname }}
+{{- end }}

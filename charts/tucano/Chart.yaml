@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tucano
+description: Tucano no cluster OKE (fork 1cadumagalhaes/tucano, branch deploy/helm)
+type: application
+version: 0.1.0
+appVersion: "latest"
