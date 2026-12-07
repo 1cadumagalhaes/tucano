@@ -18,7 +18,7 @@ persistence:
   mountPath: /home/tucano
 
 # MCP do T3 na VM: alcançado por VCN peering (10.42.0.0/24 -> 10.0.1.11:9447).
-t3McpUrl: http://10.0.1.11:9447
+t3McpUrl: https://fleet-a1.tail2f4647.ts.net:9447
 
 # Ingress do Tailscale (o operator já serve argocd/beszel/whoami).
 ingress:
@@ -54,3 +54,9 @@ hooks:
   enabled: true
   port: 47717
   ingressHostname: tucano-hooks
+
+# O MCP do T3 é TLS: usar o nome do tailnet (o cert é dele) resolvendo para a VCN.
+hostAliases:
+  - ip: 10.0.1.11
+    hostnames:
+      - fleet-a1.tail2f4647.ts.net

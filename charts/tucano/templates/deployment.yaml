@@ -19,6 +19,8 @@ spec:
         app.kubernetes.io/name: {{ include "tucano.name" . }}
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
+      hostAliases:
+        {{- toYaml .Values.hostAliases | nindent 8 }}
       securityContext:
         runAsNonRoot: true
         runAsUser: {{ .Values.securityContext.runAsUser }}
