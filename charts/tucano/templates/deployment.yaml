@@ -61,9 +61,10 @@ spec:
               mountPath: /tmp
             - name: dshm
               mountPath: /dev/shm
+          # A raiz responde 401 sem sessão (o app exige login): sonda HTTP falharia sempre.
+          # TCP na porta prova que o servidor subiu, sem depender de autenticação.
           readinessProbe:
-            httpGet:
-              path: /
+            tcpSocket:
               port: http
             initialDelaySeconds: 20
             periodSeconds: 10
