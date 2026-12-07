@@ -7,7 +7,7 @@ image:
 replicaCount: 1
 
 # TUCANO_URL é o endereço que o app usa para montar links: o do Ingress do Tailscale.
-tucanoUrl: https://tucano.tail2f4647.ts.net
+tucanoUrl: https://tucano.cadumagalhaes.dev
 trustProxy: "1"
 
 # O app usa /home/tucano para dados, logins dos harnesses e o SQLite: PVC ReadWriteOnce.
