@@ -1,7 +1,7 @@
 # Valores do Tucano no OKE. O que não está aqui deve ser justificado no PR.
 image:
   repository: ghcr.io/eduwxyz/tucano
-  tag: "0.5.0"
+  tag: "0.7.1"
   pullPolicy: IfNotPresent
 
 replicaCount: 1
